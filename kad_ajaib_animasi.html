@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <script src="https://nazatulainiabdmajid.github.io/DidikARealiti_AI/ar-kad.js"></script>
+  <script src="https://nazatulainiabdmajid.github.io/DidikARealiti_AI/ai-adaptif.js"></script>
+  <title>Kad Ajaib Animasi</title>
+  <meta name="color-scheme" content="only light">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+  <style>
+    /* Susun atur: bar fasa Kolb melekat di atas; setiap fasa satu panel; warna fasa ikut kitaran Kolb. */
+    :root{
+      color-scheme: only light;
+      --paper:#F4F6F1; --card:#FFFFFF; --ink:#1B2430; --muted:#5B6675; --line:#D9DED3; --soft:#ECEFE7;
+      --ce:#D9480F; --ce-soft:#FFE8DC; --ro:#6741D9; --ro-soft:#ECE5FF; --ac:#1864AB; --ac-soft:#E1EEFB; --ae:#2B8A3E; --ae-soft:#E3F4E6;
+      --ar:#0B7285; --ai:#C2255C; --ps:#B35C00;
+      --ok:#2B8A3E; --bad:#C92A2A;
+      --f-d:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+      --f-b:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+    }
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    html,body{background:var(--paper);color:var(--ink)}
+    body{margin:0;font-family:var(--f-b);font-size:16.5px;line-height:1.55;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+    body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--card)}
+    .wrap{max-width:1040px;margin:0 auto}
+    h1,h2,h3{font-family:var(--f-d);margin:0;line-height:1.15;text-wrap:balance}
+    h1{font-size:clamp(28px,5vw,42px);font-weight:800} h2{font-size:clamp(22px,3.4vw,28px);font-weight:800} h3{font-size:18px;font-weight:600}
+    p{margin:0} .muted{color:var(--muted)}
+    button{font:inherit;cursor:pointer}
+    :focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+
+    .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--card);border-bottom:1px solid var(--line);margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)));padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+    .top .wrap{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .brand{font-family:var(--f-d);font-weight:800;margin-right:auto}
+    .ph{display:flex;gap:6px;flex-wrap:wrap}
+    .phb{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px 4px 5px;display:flex;gap:6px;align-items:center;font-size:14px;font-weight:700;color:var(--ink)}
+    .phb .n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12.5px}
+    .phb[data-p="0"] .n{background:var(--ce)}.phb[data-p="1"] .n{background:var(--ro)}.phb[data-p="2"] .n{background:var(--ac)}.phb[data-p="3"] .n{background:var(--ae)}
+    .phb[aria-current="true"]{border-color:var(--ink)}
+    .phb.done::after{content:"✓";color:var(--ok);font-weight:800}
+    @media (max-width:520px){.brand{display:none}.phb{padding:3px 9px 3px 4px;font-size:13px}.phb .n{width:19px;height:19px}}
+    .stars{font-weight:800;color:var(--ps);font-variant-numeric:tabular-nums}
+
+    main{padding-block:22px 40px;display:flex;flex-direction:column;gap:18px}
+    .hero{display:flex;flex-direction:column;gap:8px}
+    .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:14px;border-top:6px solid var(--c,var(--ink))}
+    .panel[data-p="0"]{--c:var(--ce);--cs:var(--ce-soft)}.panel[data-p="1"]{--c:var(--ro);--cs:var(--ro-soft)}.panel[data-p="2"]{--c:var(--ac);--cs:var(--ac-soft)}.panel[data-p="3"]{--c:var(--ae);--cs:var(--ae-soft)}
+    .eyebrow{font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+    .guide{display:flex;gap:12px;align-items:flex-start;background:var(--cs,var(--soft));border-radius:14px;padding:12px 14px}
+    .guide .av{flex:none;width:46px;height:46px;border-radius:50%;background:var(--c,var(--ink));color:#fff;display:grid;place-items:center;font-family:var(--f-d);font-weight:800;font-size:18px}
+    .guide p{font-size:16px}
+    .guide b.who{display:block;font-size:13px;color:var(--muted);font-weight:700}
+    .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+    .btn{border:0;border-radius:12px;padding:10px 18px;font-weight:700;background:var(--c,var(--ink));color:#fff}
+    .btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+    .btn.sm{padding:6px 12px;font-size:14.5px}
+    .btn.big{font-size:19px;padding:14px 26px;border-radius:16px}
+    .btn:disabled{opacity:.45;cursor:not-allowed}
+
+    .missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
+    .fb{border-radius:10px;padding:9px 12px;font-size:15.5px}
+    .fb.ok{background:#E3F4E6;color:var(--ok)}.fb.bad{background:#FFE3E3;color:var(--bad)}.fb.info{background:var(--soft)}
+
+    .card{border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0;background:#fff}
+    .opts{display:flex;gap:8px;flex-wrap:wrap}
+    .opt{border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 14px;color:var(--ink)}
+    .opt.right{border-color:var(--ok);background:#E3F4E6}.opt.wrong{border-color:var(--bad);background:#FFE3E3}
+    textarea{font:inherit;width:100%;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);min-height:70px;resize:vertical}
+    .evidence{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+    .evidence div{border-radius:12px;background:var(--soft);padding:10px;text-align:center}
+    .evidence b{display:block;font-family:var(--f-d);font-size:26px}
+    .mic{border:2px solid var(--ai);color:var(--ai);background:#fff;border-radius:999px;padding:6px 14px;font-weight:700}
+    .mic.on{background:var(--ai);color:#fff}
+    .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;opacity:0;transition:all .3s;z-index:50;max-width:90vw;text-align:center}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+    /* Sokongan Dialog */
+    .sd{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:6px;padding:1px 7px;margin-right:4px;color:#fff;vertical-align:2px}
+    .sd-pencetus{background:#D9480F}.sd-peringatan{background:#6741D9}.sd-cadangan{background:#1864AB}.sd-pujian{background:#2B8A3E}.sd-ganjaran{background:#B35C00}
+    #badges{cursor:pointer}.mode2{display:flex;gap:10px;flex-wrap:wrap}.mode2 .btn{flex:1 1 240px;justify-content:center}
+    .qaras{display:inline-block;border-radius:999px;padding:1px 10px;font-weight:800;font-size:13px;margin-left:6px}
+    .qaras.a1{background:#D3F9D8;color:#2B8A3E}.qaras.a2{background:#FFF3BF;color:#8a6100}.qaras.a3{background:#FFE3E3;color:#C92A2A}
+    .mpanel{display:flex!important;flex-direction:column;gap:8px}
+    .mcur{border:2.5px solid var(--ce);background:var(--ce-soft);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+    .mcur.isdone,.mcur.all{border-color:var(--ok);background:#E3F4E6}
+    .mlab{font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+    .mcur .mt{font-size:18px}.mcur p{margin:0;font-size:15.5px}
+    .mdots{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+    .mdots button{font:inherit;font-weight:800;font-size:14px;min-width:44px;min-height:36px;border-radius:999px;border:2px solid var(--line);background:#fff;cursor:pointer}
+    .mdots button.done{border-color:var(--ok);background:#E3F4E6}
+    .mdots button.on{outline:3px solid var(--ce);outline-offset:1px}
+    .mdots span{font-size:14px;color:var(--muted);margin-left:4px}
+    .huntbox{background:#FFF3BF;border:2px solid #F0C419;border-radius:12px;padding:8px 12px;font-weight:700;font-size:16px!important}
+    .mlab2{display:block;font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+    #tapMission{background:#FFF9DB;border-radius:10px;padding:8px 12px}
+
+    .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+    .cards figure{margin:0;text-align:center;font-weight:700;font-size:14px}
+    .cards img{width:100%;height:auto;display:block;border-radius:6px}
+    .found{display:flex;gap:8px;flex-wrap:wrap}
+    .found>span{border:1.5px solid var(--line);border-radius:10px;padding:4px 10px;background:#fff;font-weight:700;font-size:14.5px}
+    .found>span.got{border-color:var(--ok);background:#E3F4E6}
+    .freq{display:flex;flex-direction:column;gap:5px}
+    .freq div{display:grid;grid-template-columns:130px 1fr 26px;gap:8px;align-items:center;font-size:14px}
+    .freq .b{height:12px;border-radius:999px;background:var(--ps)}
+    .tray{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+    .tile{padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#fff;font-size:15px;font-weight:700;color:var(--ink)}
+    .tile.hint{border-color:var(--ai);box-shadow:0 0 0 4px #FCE4EC}
+    .built{min-height:66px;border:2px dashed var(--line);border-radius:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;padding:10px;font-size:18px;font-weight:700;background:#fff}
+    .mine{display:flex;gap:8px;flex-wrap:wrap}
+    .mine span{border:1.5px solid var(--ok);background:#E3F4E6;border-radius:10px;padding:3px 10px;font-size:14.5px;font-weight:700}
+    .letters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+    .letter{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:6px 12px;text-align:center;min-width:110px}
+    .letter b{display:block;font-size:15px}.letter small{display:block;font-size:12.5px;color:var(--muted)}
+    .letter.nc{border-color:var(--ar);background:#E0F3F6}
+
+    /* Footer & Navigation */
+    .credit{max-width:1100px;margin:28px auto 0;padding:18px 16px 26px;border-top:1.5px solid var(--line,#D9DED3);text-align:center;font-size:13.5px;line-height:1.55;color:var(--muted,#5C6670)}
+    .credit p{margin:2px 0}.credit b{color:var(--ink,#1B2430)}
+    .credit a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+    .credit .logos{display:flex;gap:18px;justify-content:center;align-items:center;margin-bottom:8px}
+    .credit .logos img{height:46px;width:auto;object-fit:contain}
+    .credit .lic{font-size:12.5px}
+    .bAR{color:#D9480F}.bAI{color:#1864AB}
+    .home{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:14.5px;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;white-space:nowrap;cursor:pointer;font-family:inherit}
+    .home.warn{border-color:#C92A2A;color:#C92A2A;background:#FFF5F5}
+    .home:hover,.home:focus-visible{border-color:var(--ink)}
+    .pnav{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;border-top:1.5px dashed var(--line);margin-top:6px;padding-top:14px}
+    .pnav .btn{flex:0 1 auto}.pnav .sp{flex:1}
+    @media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:absolute;left:0;top:0;width:100%}.cards{grid-template-columns:repeat(2,6.5cm);gap:1cm}.cards figure{break-inside:avoid}}
+  </style>
+</head>
+<body>
+  <!-- Bar Atas: Butang Mula Semula, Fasa 1-4, Bintang & Lencana -->
+  <div class="top"><div class="wrap">
+    <button class="home" id="resetAll" type="button" data-key="animasi-ar-v1" title="Padam kemajuan dan mula semula">🔄 Mula semula</button>
+    <span class="brand">Kad Ajaib Animasi</span>
+    <nav class="ph" aria-label="Fasa Kolb">
+      <button class="phb" data-p="0" aria-current="true"><span class="n">1</span>Alami</button>
+      <button class="phb" data-p="1"><span class="n">2</span>Renung</button>
+      <button class="phb" data-p="2"><span class="n">3</span>Faham</button>
+      <button class="phb" data-p="3"><span class="n">4</span>Cuba</button>
+    </nav>
+    <span class="stars" id="stars">★ 0</span>
+    <span class="stars" id="badges" title="Lencana">🏅 0</span>
+  </div></div>
+
+  <main class="wrap" id="app">
+    <header class="hero">
+      <span class="muted" style="font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:13px">Tahun 5 · Konsep Asas Animasi (Basic Concept of Animation)</span>
+      <h1>Kad Ajaib Animasi: Terokai Jenis &amp; Prinsip Animasi</h1>
+      <p class="muted">Main dahulu, fikir kemudian. Aplikasi ini membawa kamu melalui empat fasa: alami, renung, faham dan cuba.</p>
+    </header>
+
+    <!-- FASA 1: ALAMI -->
+    <section class="panel" data-p="0" id="p0">
+      <span class="eyebrow">Fasa 1 · Alami (pengalaman konkrit)</span>
+      <div class="guide"><span class="av">KK</span><p><b class="who">Kapten Kif</b><span id="g0">Jom teroka 6 kad jenis animasi! Setiap kad menerangkan bagaimana ilusi pergerakan dihasilkan. Ikut 3 misi di bawah, satu demi satu.</span></p></div>
+      <div class="mode2">
+        <button class="btn big" id="tapBtn">✋ Tanpa kamera: klik gambar kad</button>
+        <button class="btn big" style="--c:var(--ar)" id="startBtn">📷 Dengan kamera: imbas kad (AR)</button>
+      </div>
+      <span class="muted" id="status" style="font-size:14.5px"></span>
+      <div class="missions" id="missions"></div>
+      <div class="card" id="tapWrap" hidden>
+        <h3>Mod tanpa kamera</h3>
+        <p id="tapMission" style="font-weight:700"></p>
+        <div id="tapGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px"></div>
+        <div id="tapShow" style="margin-top:12px"></div>
+      </div>
+      <div class="fb bad" id="err" hidden></div>
+      <div class="card"><h3>Koleksi kad kamu</h3><div class="found" id="found"></div><p class="muted" id="summary" style="font-size:14.5px"></p></div>
+      <details class="card" id="printArea">
+        <summary style="font-weight:700;cursor:pointer">Kad untuk dicetak (guru)</summary>
+        <p class="muted" style="font-size:14.5px">Cetak berwarna, sekurang-kurangnya 6 cm. Kad juga boleh dibuka di skrin komputer dan diimbas dengan telefon.</p>
+        <div class="cards" id="cards"></div>
+        <div class="row"><button class="btn ghost sm" onclick="window.print()">Cetak kad</button></div>
+      </details>
+      <p class="muted" style="font-size:14px">Imej kamera diproses dalam telefon sahaja menggunakan pustaka ArKad.</p>
+    </section>
+
+    <!-- FASA 2: RENUNG -->
+    <section class="panel" data-p="1" id="p1" hidden>
+      <span class="eyebrow">Fasa 2 · Renung (pemerhatian reflektif)</span>
+      <div class="guide"><span class="av">KK</span><p><b class="who">Kapten Kif</b>Mari renung semula apa yang kamu alami pada kad tadi. Jawab 3 soalan ini dan tulis atau cakap satu ayat rumusan.</p></div>
+      <div class="card">
+        <h3>Soalan 1 · Apakah yang berubah apabila kita menggunakan <i>Stop-Motion</i> berbanding <i>Computer Animation</i>?</h3>
+        <p class="muted" style="font-size:14.5px">Perhatikan perbezaan bahan yang digunakan dalam kedua-dua teknik ini.</p>
+        <div class="freq" id="freq"></div>
+        <textarea id="r1Text" placeholder="Tulis jawapan kamu (atau guna mikrofon)..."></textarea>
+        <div class="row"><button class="mic" id="r1Mic">🎤 Cakap</button><button class="btn sm" id="r1Check">Semak</button><span class="muted" id="r1Stat" style="font-size:14px"></span></div>
+        <div id="r1Fb"></div>
+      </div>
+      <div class="card">
+        <h3>Soalan 2 · Apakah yang berubah apabila kita mengurangkan jumlah <i>in-betweens</i> di antara dua <i>keyframe</i>?</h3>
+        <textarea id="r2Text" placeholder="Tulis jawapan kamu (atau guna mikrofon)..."></textarea>
+        <div class="row"><button class="mic" id="r2Mic">🎤 Cakap</button><button class="btn sm" id="r2Check">Semak</button><span class="muted" id="r2Stat" style="font-size:14px"></span></div>
+        <div id="r2Fb"></div>
+      </div>
+      <div class="card">
+        <h3>Soalan 3 · Apakah yang berubah apabila kita menayangkan urutan lukisan pada mangkuk purba Iran menggunakan alat paparan pantas?</h3>
+        <textarea id="r3Text" placeholder="Tulis jawapan kamu (atau guna mikrofon)..."></textarea>
+        <div class="row"><button class="mic" id="r3Mic">🎤 Cakap</button><button class="btn sm" id="r3Check">Semak</button><span class="muted" id="r3Stat" style="font-size:14px"></span></div>
+        <div id="r3Fb"></div>
+      </div>
+      <div class="card">
+        <h3>Rumuskan dalam satu ayat</h3>
+        <p class="muted" style="font-size:14.5px">Lengkapkan: <i>"Animasi ialah … yang dihasilkan melalui pelbagai teknik seperti …"</i></p>
+        <textarea id="roText" placeholder="Animasi ialah ... (tulis, atau tekan 🎤 dan bercakap)"></textarea>
+        <div class="row"><button class="mic" id="roMic">🎤 Cakap</button><button class="btn sm" id="roCheck">Semak refleksi</button><span class="muted" id="roMicStat" style="font-size:14px"></span></div>
+        <div id="roTxtFb"></div>
+      </div>
+      <div class="row"><button class="btn" data-go="2">Teruskan ke Faham</button></div>
+    </section>
+
+    <!-- FASA 3: FAHAM -->
+    <section class="panel" data-p="2" id="p2" hidden>
+      <span class="eyebrow">Fasa 3 · Faham (konsep abstrak)</span>
+      <div class="guide"><span class="av">KK</span><p><b class="who">Kapten Kif</b>Animasi ialah paparan pantas urutan imej 2D atau 3D yang mencipta ilusi pergerakan (<i>persistence of vision</i>). Mari semak konsep daripada kad kamu.</p></div>
+      <div class="card">
+        <div class="opts" id="fw"></div>
+        <div class="letters" id="flet"></div>
+        <p class="fb info"><b>Unit &amp; Frame Rate:</b> 1 saat video = <b>30 frames</b>; 1 saat filem = <b>24 frames</b>. <i>Keyframe</i> menentukan titik mula/tamat, manakala <i>in-betweening (tweening)</i> mengisi ruang perantaraan.</p>
+      </div>
+      <div class="card">
+        <h3>Kuiz AI Adaptif (9 soalan dalam bank)</h3>
+        <div id="kuizAnimasi"></div>
+      </div>
+      <div class="card">
+        <h3>Sebut istilah dengan kuat</h3>
+        <p>Pilih satu kad di atas, kemudian sebut nama teknik animasi itu dengan kuat. AI pengecaman suara akan menyemak sebutan kamu.</p>
+        <div class="row"><button class="mic" id="readBtn">🎤 Sebut sekarang</button><span class="muted" id="readStat" style="font-size:14px"></span></div>
+        <div id="readFb"></div>
+      </div>
+      <div class="row"><button class="btn" data-go="3">Teruskan ke Cuba</button></div>
+    </section>
+
+    <!-- FASA 4: CUBA -->
+    <section class="panel" data-p="3" id="p3" hidden>
+      <span class="eyebrow">Fasa 4 · Cuba (uji kaji aktif)</span>
+      <div class="guide"><span class="av">KK</span><p><b class="who">Kapten Kif</b>Kini guna pengetahuan daripada 6 kad untuk menyelesaikan 3 situasi baharu. Ramal dahulu, susun pilihan kamu, kemudian uji!</p></div>
+      <div class="fb info" id="target"></div>
+      <div class="built" id="built" aria-live="polite"></div>
+      <div class="tray" id="tray"></div>
+      <div class="row">
+        <button class="btn ghost" id="cDel">Padam pilihan akhir</button>
+        <button class="btn ghost" id="cHint">Petunjuk</button>
+        <button class="btn" id="cCheck">Uji &amp; Semak</button>
+      </div>
+      <div id="cfb"></div>
+      <div class="card"><h3>Situasi selesai</h3><div class="mine" id="mine"></div></div>
+      <div class="card"><h3>Bukti: pengalaman menjadi pengetahuan</h3>
+        <div class="evidence">
+          <div><b id="evCards">0/6</b>kad diimbas</div>
+          <div><b id="evRef">0/3</b>refleksi dijawab</div>
+          <div><b id="evRead">0</b>sebutan tepat</div>
+          <div><b id="evMine">0/3</b>situasi diuji</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+
+    /* Senarai 6 kad daripada Jadual Perancangan yang disahkan */
+    const WORDS=[
+      {w:"Hand-Drawn Animation",k:"handdrawn",kat:"lukisan",info:"Lakaran tangan bingkai demi bingkai (frame by frame) menggunakan pensel grafit, pen, berus dakwat, atau penanda."},
+      {w:"Stop-Motion (Clay-mation)",k:"stopmotion",kat:"fizikal",info:"Figura tanah liat (clay) digerakkan sedikit demi sedikit dan dirakam oleh kamera secara berasingan."},
+      {w:"Animatronics",k:"animatronics",kat:"fizikal",info:"Patung mekanikal berrobotik/elektronik yang bergerak secara masa nyata (real time) di depan kamera."},
+      {w:"Performance Animation",k:"performance",kat:"digital",info:"Pelakon sebenar memakai penanda gerakan (digital puppetry) yang dipetakan ke watak 2D/3D maya."},
+      {w:"Effects Animation",k:"effects",kat:"digital",info:"Animasi bukan watak seperti api, asap, angin, air, kilat, dan bayang-bayang."},
+      {w:"Computer Animation",k:"computer",kat:"digital",info:"Grafik 3D dan 2D janaan komputer (computer generated imagery yang bergerak)."}
+    ];
+
+    const PRAISE=["Hebat!","Bagus sekali!","Syabas!","Tepat!","Cemerlang!"];
+    const pr=()=>PRAISE[Math.floor(Math.random()*PRAISE.length)];
+    const KEY="animasi-ar-v1";
+    let S={};
+    try{S=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){S={};}
+    S.found=S.found||[];S.stars=S.stars||0;S.lm=S.lm||[];S.mine=S.mine||[];S.ref=S.ref||{};S.read=S.read||0;S.phase=S.phase||0;S.done=S.done||{};S.mis=S.mis||{};S.badges=S.badges||[];
+    const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+    let tT;
+    function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(tT);tT=setTimeout(()=>e.classList.remove("show"),2600);}
+    function star(n){S.stars+=n;save();$("#stars").textContent="★ "+S.stars;}
+
+    /* ===== Sokongan Dialog (Oinas-Kukkonen & Harjumaa, 2009) ===== */
+    const SD_L={pencetus:"Pencetus",peringatan:"Peringatan",cadangan:"Cadangan",pujian:"Pujian",ganjaran:"Ganjaran"};
+    const sdChip=t=>`<span class="sd sd-${t}">${SD_L[t]}</span> `;
+    function sd(type,html){
+      const p=document.querySelector('.panel:not([hidden]) .guide p');
+      if(!p)return;
+      let t=p.querySelector('span[id]');
+      if(!t){
+        const who=p.querySelector('.who');
+        const rest=[...p.childNodes].filter(n=>n!==who);
+        t=document.createElement('span');
+        t.id="sdg"+Math.random().toString(36).slice(2,7);
+        rest.forEach(n=>t.appendChild(n));
+        p.appendChild(t);
+      }
+      t.innerHTML=sdChip(type)+html;
+    }
+    function badgeUI(){const b=$("#badges");if(b)b.textContent="🏅 "+S.badges.length;}
+    function award(name){
+      if(S.badges.includes(name))return;
+      S.badges.push(name);save();badgeUI();
+      sd("ganjaran",`Tahniah! Kamu menerima lencana <b>${name}</b>.`);
+      toast("🏅 Ganjaran: lencana "+name);
+    }
+    document.addEventListener("DOMContentLoaded",badgeUI);setTimeout(badgeUI,0);
+    setTimeout(()=>{const b=$("#badges");if(b)b.onclick=()=>toast(S.badges.length?"Lencana kamu: "+S.badges.join(", "):"Belum ada lencana. Selesaikan misi untuk mendapatkannya.");},0);
+    function sdIdle(getMsg){
+      let last=Date.now(),sent=false;
+      ["pointerdown","keydown","input"].forEach(ev=>document.addEventListener(ev,()=>{last=Date.now();sent=false;},true));
+      setInterval(()=>{
+        if(sent||document.hidden||Date.now()-last<25000)return;
+        const m=getMsg();if(!m)return;
+        sent=true;sd("peringatan",m);toast("Peringatan: "+m.replace(/<[^>]+>/g,""));
+      },5000);
+    }
+    function sdCheck(text,K,fbEl){
+      const t=(text||"").toLowerCase();
+      if(t.trim().length<5){fbEl.innerHTML='<div class="fb info">Tulis atau cakap jawapan kamu dahulu.</div>';sd("cadangan","Cuba terangkan dalam satu atau dua ayat.");return 0;}
+      const got=K.filter(([,re])=>re.test(t)).map(([k])=>k),miss=K.filter(([,re])=>!re.test(t)).map(([k])=>k),good=got.length>=Math.min(2,K.length);
+      fbEl.innerHTML=`<div class="fb ${good?"ok":"info"}">${good?"Bagus! ":""}Jawapan kamu menyentuh: <b>${got.join(", ")||"belum ada idea utama"}</b>.${miss.length?" Idea yang tertinggal: <b>"+miss.join(", ")+"</b>.":" Lengkap!"}</div>`;
+      if(good)sd("pujian",`Jawapan yang baik! Kamu menyebut ${got.join(", ")}.`);else sd("cadangan","Cuba kaitkan dengan: "+miss.join(", ")+".");
+      return got.length;
+    }
+    function sdTag(type){
+      const p=document.querySelector('.panel:not([hidden]) .guide p');if(!p)return;
+      let t=p.querySelector('span[id]');
+      if(t){if(!t.querySelector('.sd'))t.innerHTML=sdChip(type)+t.innerHTML;return;}
+      const who=p.querySelector('.who');
+      const rest=[...p.childNodes].filter(n=>n!==who);
+      t=document.createElement('span');t.id="sdg"+Math.random().toString(36).slice(2,7);
+      rest.forEach(n=>t.appendChild(n));p.appendChild(t);t.insertAdjacentHTML('afterbegin',sdChip(type));
+    }
+
+    let MSEL=null;
+    function misUI(el,MIS,done,opt){
+      opt=opt||{};const n=MIS.filter(m=>done[m.id]).length;if(el._n!==n){el._n=n;MSEL=null;}
+      const cur=MIS.find(m=>!done[m.id]),f=MIS.find(m=>m.id===MSEL)||cur;let h;
+      if(!f)h=`<div class="mcur all"><span class="mlab">Semua ${MIS.length} misi selesai ✓</span><b>Tahniah! Teruskan ke fasa 2 Renung.</b><button class="btn ghost sm mreset" type="button">🔄 Mahu cuba lagi dari awal?</button></div>`;
+      else{
+        const i=MIS.indexOf(f),st=opt.started&&opt.started();
+        h=`<div class="mcur ${done[f.id]?"isdone":""}"><span class="mlab">🎯 Misi ${i+1} daripada ${MIS.length}${done[f.id]?" · selesai ✓":f===cur?" · sedang dibuat"+(f.prog?" · "+f.prog():""):" · belum dibuka"}</span><b class="mt">${f.t}</b>${f.h?`<p>💡 <b>Cara:</b> ${f.h}</p>`:""}${opt.extra&&f===cur?opt.extra(f):""}${!st&&opt.start?`<button class="btn sm mgo">▶ Mula misi ini</button>`:""}</div>`;
+      }
+      h+=`<div class="mdots" role="group" aria-label="Pilih misi">${MIS.map((m,i)=>`<button class="${done[m.id]?"done":""} ${f&&m.id===f.id?"on":""}" data-m="${m.id}" aria-label="Misi ${i+1}">${i+1}${done[m.id]?" ✓":""}</button>`).join("")}<span>${n}/${MIS.length} selesai</span></div>`;
+      el.innerHTML=h;el.classList.add("mpanel");
+      el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{MSEL=b.dataset.m;misUI(el,MIS,done,opt);});
+      const rs=el.querySelector(".mreset");if(rs)rs.onclick=()=>{if(window.resetApp){window.resetApp();rs.textContent="Tekan 🔄 di atas sekali lagi untuk sahkan";}};
+      const g=el.querySelector(".mgo");if(g)g.onclick=()=>{opt.start();misUI(el,MIS,done,opt);};
+    }
+
+    $("#stars").textContent="★ "+S.stars;
+    function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="ms-MY";const v=speechSynthesis.getVoices().find(v=>/^(ms|id)/i.test(v.lang));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+    function go(p){
+      setTimeout(()=>sdTag(["pencetus","peringatan","cadangan","pencetus"][p]),0);
+      S.phase=p;save();
+      $$(".panel").forEach(x=>x.hidden=+x.dataset.p!==p);
+      $$(".phb").forEach(b=>b.setAttribute("aria-current",+b.dataset.p===p));
+      $$(".phb").forEach(b=>b.classList.toggle("done",!!S.done[b.dataset.p]));
+      window.scrollTo({top:0,behavior:"smooth"});
+      if(p===0)renderFound();if(p===1)renderRO();if(p===2)renderAC();if(p===3)renderAE();
+    }
+    $$(".phb").forEach(b=>b.onclick=()=>go(+b.dataset.p));
+    $$("[data-go]").forEach(b=>b.onclick=()=>{S.done[S.phase]=true;go(+b.dataset.go);});
+
+    /* ================= FASA 1: AR & Kad menggunakan ArKad ================= */
+    const MIS=[
+      {id:"m1",t:"Teroka: imbas 3 kad.",h:"Klik gambar kad (atau imbas kad dengan kamera AR). Baca info teknik animasi di atas kad.",prog:()=>`${Math.min(S.found.length,3)}/3 kad`,ok:()=>S.found.length>=3},
+      {id:"m2",t:"Cari syarat 2 kali: teknik animasi yang menggunakan objek fizikal sebenar di hadapan kamera.",h:"Cari dan imbas kad Stop-Motion (Clay-mation) dan Animatronics.",prog:()=>`${Math.min(S.lm.length,2)}/2 kad`,ok:()=>S.found.length>=3&&S.lm.length>=2},
+      {id:"m3",t:"Lengkapkan koleksi: kumpul kesemua 6 kad.",h:"Dalam Koleksi kad kamu, cari kad yang belum dijumpai.",prog:()=>`${S.found.length}/6 kad`,ok:()=>S.lm.length>=2&&S.found.length>=6}
+    ];
+    function getMisiText(){
+      const c=MIS.find(m=>!S.mis[m.id]);
+      if(!c)return "✓ Semua misi selesai! Teruskan ke fasa 2 Renung.";
+      return `Misi ${MIS.indexOf(c)+1}/3 (${c.prog()}): ${c.t}`;
+    }
+    function onJumpaKad(i,kad){
+      const o=WORDS[i];if(!o)return;
+      speak(o.w);
+      const isNew=!S.found.includes(o.w);
+      if(S.mis.m1&&!S.mis.m2){
+        if(o.kat==="fizikal"){
+          if(!S.lm.includes(o.w)){S.lm.push(o.w);star(2);toast(`✓ Betul! ${o.w} menggunakan objek fizikal sebenar.`);sd("pujian",`Betul! <b>${o.w}</b> menggunakan objek fizikal sebenar di depan kamera.`);}
+        }else{
+          toast(`✗ Belum tepat. ${o.w} bukan objek fizikal sebenar. Cuba kad lain.`);
+          sd("cadangan",`<b>${o.w}</b> bukan teknik objek fizikal. Cari kad yang menggunakan tanah liat atau robot.`);
+        }
+      }
+      if(isNew){S.found.push(o.w);star(1);toast(`${pr()} Kamu jumpa: ${o.w}`);}
+      save();renderFound();
+      return o;
+    }
+
+    /* Inisialisasi ArKad */
+    if(window.ArKad){
+      ArKad.sediakan({
+        kad:WORDS.map(o=>({nama:o.w,info:o.info})),
+        apabilaJumpa:(i,kad)=>{onJumpaKad(i,kad);},
+        misi:()=>getMisiText()
+      });
+      ArKad.paparKad($("#cards"));
+    }
+
+    function renderFound(){
+      $("#found").innerHTML=WORDS.map(o=>`<span class="${S.found.includes(o.w)?"got":""}">${S.found.includes(o.w)?"✓":"؟"} ${o.w}</span>`).join("");
+      $("#summary").textContent=`${S.found.length}/6 kad dijumpai · ${S.lm.length}/2 syarat objek fizikal selesai`;
+      MIS.forEach((m,i)=>{if(!S.mis[m.id]&&(i===0||S.mis[MIS[i-1].id])&&m.ok()){S.mis[m.id]=true;star(2);toast(`${pr()} Misi selesai: ${m.t}`);if(S.phase===0)sd("pujian",`${pr()} Misi selesai: ${m.t}`);}});
+      const c=MIS.find(m=>!S.mis[m.id]);
+      misUI($("#missions"),MIS,S.mis,{
+        started:()=>!$("#tapWrap").hidden,
+        start:()=>$("#tapBtn").click(),
+        extra:m=>m.id==="m2"?`<p class="huntbox">🔎 Cari 2 kad teknik <b>objek fizikal sebenar</b> di hadapan kamera (${S.lm.length}/2)</p>`:""
+      });
+      $("#tapMission").textContent=getMisiText();
+      if(!c){S.done[0]=true;award("Pengumpul Kad Animasi");}
+      save();
+    }
+
+    $("#tapBtn").onclick=()=>{
+      $("#tapWrap").hidden=false;$("#tapBtn").hidden=true;
+      const imgs=(window.ArKad&&ArKad.gambarKad)?ArKad.gambarKad():[];
+      $("#tapGrid").innerHTML=WORDS.map((o,i)=>{
+        const src=imgs[i]||"";
+        return `<button class="btn ghost" data-i="${i}" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px">
+          ${src?`<img src="${src}" alt="${o.w}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px">`:`<span style="font-size:36px">🎬</span>`}
+          <span style="font-size:13.5px;text-align:center">${o.w}</span>
+        </button>`;
+      }).join("");
+      $$("#tapGrid button").forEach(b=>b.onclick=()=>{
+        const i=+b.dataset.i,o=onJumpaKad(i,WORDS[i]);
+        $("#tapShow").innerHTML=`<div class="fb info" style="text-align:center"><b>${o.w}</b><p style="margin-top:4px">${o.info}</p></div>`;
+      });
+      renderFound();
+      sd("pencetus","Klik gambar kad. Info jenis animasi akan muncul. Ikut 3 misi satu demi satu.");
+    };
+
+    $("#startBtn").onclick=()=>{
+      sd("pencetus","Halakan kamera ke kad gambar. Ikut misi di atas paparan kamera.");
+      if(window.ArKad){ArKad.mula();}
+      else{$("#err").hidden=false;$("#err").textContent="Pustaka ArKad tidak dapat dimuatkan. Sila gunakan mod tanpa kamera.";}
+    };
+
+    /* ================= FASA 2: Renung (Suara ke Teks + Semak Kata Kunci) ================= */
+    function renderRO(){
+      const kat={};WORDS.forEach(o=>kat[o.kat]=(kat[o.kat]||0)+1);
+      const top=Object.entries(kat),mx=Math.max(...top.map(x=>x[1]),1);
+      $("#freq").innerHTML=`<span class="muted" style="font-size:14.5px">Kategori 6 kad yang kamu teroka:</span>`+top.map(([k,n])=>`<div><span style="text-transform:capitalize;font-weight:700">${k}</span><span class="b" style="width:${n/mx*100}%"></span><span>${n}</span></div>`).join("");
+    }
+    function mic(btn,ta,stat,cb){
+      const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+      btn.onclick=()=>{
+        if(!SR){stat.textContent="Pelayar ini tidak menyokong suara ke teks. Guna Chrome atau Edge, atau taip sahaja.";return;}
+        try{
+          const r=new SR();r.lang="ms-MY";r.interimResults=true;const base=ta.value?ta.value+" ":"";
+          btn.classList.add("on");stat.textContent="Mendengar… bercakap sekarang.";
+          r.onresult=e=>{let t="";for(const res of e.results)t+=res[0].transcript;ta.value=base+t;ta.dispatchEvent(new Event("input"));};
+          r.onerror=e=>{stat.textContent=e.error==="not-allowed"?"Mikrofon tidak dibenarkan.":"Tidak dapat mendengar ("+e.error+"). Cuba lagi atau taip.";};
+          r.onend=()=>{btn.classList.remove("on");if(stat.textContent.startsWith("Mendengar"))stat.textContent="Selesai. Jawapan kamu sedang disemak.";if(cb)cb();};
+          r.start();
+        }catch(e){stat.textContent="Suara ke teks tidak dapat dimulakan di sini. Taip sahaja.";}
+      };
+    }
+
+    const R1_K=[["objek fizikal / tanah liat",/fizikal|tanah liat|clay|sebenar|kamera/],["digerakkan sedikit demi sedikit",/sedikit|demi sedikit|bingkai|frame|asing/],["grafik komputer",/komputer|digital|cgi|3d|2d/]];
+    const R2_K=[["tidak lancar / tersekat-sekat",/tidak lancar|tersekat|tersangkut|kaku|patah/],["hilang ilusi pergerakan",/hilang|kurang|ilusi|bergerak|licin/]];
+    const R3_K=[["ilusi pergerakan",/ilusi|bergerak|hidup|gerak/],["persistence of vision",/persistence|vision|optik|mata/],["animasi sebenar",/animasi|sebenar|tayang|pantas/]];
+    const RO_K=[["urutan imej / paparan pantas",/urutan|imej|gambar|pantas|ilusi/],["nama teknik animasi",/hand|drawn|stop|motion|clay|animatronics|performance|effects|computer/]];
+
+    mic($("#r1Mic"),$("#r1Text"),$("#r1Stat"),()=>$("#r1Check").click());
+    mic($("#r2Mic"),$("#r2Text"),$("#r2Stat"),()=>$("#r2Check").click());
+    mic($("#r3Mic"),$("#r3Text"),$("#r3Stat"),()=>$("#r3Check").click());
+    mic($("#roMic"),$("#roText"),$("#roMicStat"),()=>$("#roCheck").click());
+
+    $("#r1Check").onclick=()=>{const n=sdCheck($("#r1Text").value,R1_K,$("#r1Fb"));if(n>=2&&!S.ref.r1){S.ref.r1=true;star(1);save();}};
+    $("#r2Check").onclick=()=>{const n=sdCheck($("#r2Text").value,R2_K,$("#r2Fb"));if(n>=1&&!S.ref.r2){S.ref.r2=true;star(1);save();}};
+    $("#r3Check").onclick=()=>{const n=sdCheck($("#r3Text").value,R3_K,$("#r3Fb"));if(n>=2&&!S.ref.r3){S.ref.r3=true;star(1);save();}};
+    $("#roCheck").onclick=()=>{const n=sdCheck($("#roText").value,RO_K,$("#roTxtFb"));if(n>=2&&!S.roStar){S.roStar=true;star(1);S.done[1]=true;save();}};
+
+    $("#r1Text").value=S.r1Text||"";$("#r1Text").oninput=()=>{S.r1Text=$("#r1Text").value;save();};
+    $("#r2Text").value=S.r2Text||"";$("#r2Text").oninput=()=>{S.r2Text=$("#r2Text").value;save();};
+    $("#r3Text").value=S.r3Text||"";$("#r3Text").oninput=()=>{S.r3Text=$("#r3Text").value;save();};
+    $("#roText").value=S.roText||"";$("#roText").oninput=()=>{S.roText=$("#roText").value;save();};
+
+    /* ================= FASA 3: Faham (AIAdaptif.kuiz) ================= */
+    let fSel=WORDS[0].w,kuizReady=false;
+    function renderAC(){
+      $("#fw").innerHTML=WORDS.map(o=>`<button class="opt" data-w="${o.w}" ${o.w===fSel?'style="border-color:var(--ac);background:var(--ac-soft)"':""}>${o.w}</button>`).join("");
+      $$("#fw .opt").forEach(b=>b.onclick=()=>{fSel=b.dataset.w;renderAC();});
+      const o=WORDS.find(x=>x.w===fSel)||WORDS[0];
+      $("#flet").innerHTML=`<div class="letter nc" style="max-width:520px"><b>${o.w}</b><small style="margin-top:4px">${o.info}</small></div>`;
+      if(!kuizReady&&window.AIAdaptif){
+        kuizReady=true;
+        AIAdaptif.kuiz("#kuizAnimasi",{
+          soalan:[
+            {lvl:1,c:"Units of Animation",t:"Apakah unit paling kecil dalam sesuatu animasi?",o:["Frame","Keyframe","Arc","Timeline"],a:"Frame",h:"Ia terdiri daripada satu imej pegun (still image)."},
+            {lvl:1,c:"Types of Animation",t:"Teknik animasi yang menggunakan figura tanah liat (clay) yang digerakkan sedikit demi sedikit dipanggil…",o:["Stop-Motion (Clay-mation)","Animatronics","Hand-Drawn Animation","Effects Animation"],a:"Stop-Motion (Clay-mation)",h:"Objek fizikal diambil gambar satu per satu."},
+            {lvl:1,c:"Frame Rate",t:"Berapakah bilangan frames dalam 1 saat bagi video kelajuan normal?",o:["30 frames","24 frames","12 frames","60 frames"],a:"30 frames",h:"Lebih banyak daripada kadar filem."},
+            {lvl:2,c:"Definition of Animation",t:"Apakah nama fenomena optik yang membolehkan mata kita melihat urutan imej pantas sebagai satu ilusi pergerakan?",o:["Persistence of vision","Solid drawing","Staging","Motion capture"],a:"Persistence of vision",h:"Berlaku apabila imej ditayangkan secara pantas."},
+            {lvl:2,c:"Keyframe & In-betweening",t:"Proses menghasilkan imej perantaraan di antara dua keyframe supaya pergerakan menjadi lancar dikenali sebagai…",o:["In-betweening (Tweening)","Exaggeration","Straight ahead action","Secondary action"],a:"In-betweening (Tweening)",h:"Berasal daripada perkataan 'di antara'."},
+            {lvl:2,c:"Types of Animation",t:"Antara berikut, manakah yang termasuk dalam kategori Effects Animation?",o:["Api, asap, angin, dan kilat","Ekspresi wajah watak","Patung robotik","Lukisan pensel"],a:"Api, asap, angin, dan kilat",h:"Animasi yang tidak berfokus kepada watak."},
+            {lvl:3,c:"Types of Animation",t:"Mengapakah kelebihan utama Animatronics berbanding CGI dan stop-motion?",o:["Ia adalah objek fizikal yang bergerak secara masa nyata (real time) di hadapan kamera","Ia lebih murah dan mudah dilukis","Ia tidak memerlukan kamera","Ia hanya menggunakan gambar 2D"],a:"Ia adalah objek fizikal yang bergerak secara masa nyata (real time) di hadapan kamera",h:"Ia bukan simulasi digital."},
+            {lvl:3,c:"Early Examples of Animation",t:"Mengapakah lima lukisan kambing pada mangkuk tanah liat berusia 5,000 tahun di Iran tidak dikira sebagai animasi dalam erti kata sebenar?",o:["Kerana tiada peralatan untuk menayangkan imej tersebut dalam keadaan bergerak","Kerana lukisan tersebut hanya 2D","Kerana ia tidak mempunyai warna","Kerana ia hanya mempunyai lima gambar"],a:"Kerana tiada peralatan untuk menayangkan imej tersebut dalam keadaan bergerak",h:"Fikirkan tentang alat paparan (equipment)."},
+            {lvl:3,c:"Principles of Animation",t:"Apakah perbezaan utama antara Straight Ahead Action dengan Pose to Pose?",o:["Straight Ahead melukis bingkai demi bingkai dari awal hingga akhir; Pose to Pose melukis keyframe dahulu kemudian mengisi ruang tengah","Straight Ahead hanya untuk 3D; Pose to Pose untuk 2D","Straight Ahead lebih perlahan; Pose to Pose lebih laju","Straight Ahead menggunakan kamera; Pose to Pose menggunakan komputer"],a:"Straight Ahead melukis bingkai demi bingkai dari awal hingga akhir; Pose to Pose melukis keyframe dahulu kemudian mengisi ruang tengah",h:"Satu melukis secara berurutan, satu lagi guna rangka utama."}
+          ],
+          pembetulan:{
+            "Units of Animation":{t:"Unit Asas Animasi (Frame)",d:"Animasi dibina daripada ribuan imej pegun. Unit paling kecil dipanggil frame (still frame)."},
+            "Frame Rate":{t:"Kadar Bingkai (Frame Rate)",d:"1 saat video kelajuan normal = 30 frames; 1 saat filem = 24 frames."},
+            "Types of Animation":{t:"Pengelasan 6 Jenis Animasi",d:"Bezakan antara objek fizikal sebenar (Stop-Motion & Animatronics) dengan lukisan/digital (Hand-Drawn, Performance, Effects, Computer)."},
+            "Definition of Animation":{t:"Definisi & Persistence of Vision",d:"Animasi ialah paparan pantas urutan imej 2D/3D yang mencipta ilusi pergerakan melalui fenomena optik persistence of vision."},
+            "Keyframe & In-betweening":{t:"Keyframe & In-betweening",d:"Keyframe menetapkan titik mula dan tamat pergerakan; in-between (tweening) mengisi bingkai perantaraan supaya pergerakan lancar."},
+            "Early Examples of Animation":{t:"Contoh Awal vs Animasi Sebenar",d:"Urutan gambar statik seperti mangkuk purba Iran belum menjadi animasi sebenar tanpa peralatan untuk menayangkannya dalam keadaan bergerak."},
+            "Principles of Animation":{t:"Straight Ahead vs Pose to Pose",d:"Straight Ahead melukis bingkai demi bingkai dari awal hingga akhir; Pose to Pose melukis keyframe dahulu kemudian mengisi ruang tengah."}
+          },
+          jumlah:8,
+          mesej:(jenis,teks)=>{
+            const map={pencetus:"pencetus",peringatan:"peringatan",cadangan:"cadangan",pujian:"pujian",ganjaran:"ganjaran"};
+            sd(map[jenis]||"cadangan",teks);
+          }
+        });
+      }
+    }
+
+    $("#readBtn").onclick=()=>{
+      const SR=window.SpeechRecognition||window.webkitSpeechRecognition,stat=$("#readStat");
+      if(!SR){stat.textContent="Pelayar ini tidak menyokong pengecaman suara. Guna Chrome atau Edge.";return;}
+      try{
+        const r=new SR();r.lang="en-US";r.maxAlternatives=5;$("#readBtn").classList.add("on");stat.textContent="Mendengar… sebut nama teknik animasi itu.";
+        r.onresult=e=>{
+          const alts=Array.from(e.results[0]).map(a=>a.transcript.toLowerCase().trim());
+          const target=fSel.toLowerCase().replace(/\(.*?\)/g,"").trim();
+          const ok=alts.some(a=>a.includes(target.split(" ")[0]));
+          $("#readFb").innerHTML=ok?`<div class="fb ok">${pr()} Sebutan kamu tepat: <b>${fSel}</b>.</div>`:`<div class="fb bad">AI mendengar "<b>${alts[0]||"…"}</b>". Cuba sebut semula: <b>${fSel}</b>.</div>`;
+          if(ok){S.read++;star(1);sd("pujian",`${pr()} Sebutan tepat: <b>${fSel}</b>.`);if(S.read>=2)S.done[2]=true;save();}
+          else sd("cadangan","Cuba sebut perlahan-lahan: "+fSel+".");
+        };
+        r.onerror=e=>{stat.textContent="Tidak dapat mendengar ("+e.error+"). Cuba lagi.";};
+        r.onend=()=>{$("#readBtn").classList.remove("on");if(stat.textContent.startsWith("Mendengar"))stat.textContent="";};
+        r.start();
+      }catch(e){stat.textContent="Pengecaman suara tidak dapat dimulakan di sini.";}
+    };
+
+    /* ================= FASA 4: Cuba (3 Situasi Baharu + AIAdaptif.tahap().lvl & rekod) ================= */
+    const SITUASI=[
+      {id:"s1",lvl:1,c:"Types of Animation",t:"<b>Situasi 1 (Projek Filem Dinosaur):</b> Kamu mahu menghasilkan filem dinosaur yang bergerak secara masa nyata di depan kamera tanpa simulasi CGI. Kad teknik mana yang paling sesuai?",ans:["Animatronics"],h:"Ia menggunakan robotik/elektronik secara fizikal di hadapan kamera."},
+      {id:"s2",lvl:2,c:"Types of Animation",t:"<b>Situasi 2 (Ribut Petir &amp; Bola Sepak):</b> Sebuah animasi sudah mempunyai watak pemain bola, tetapi tiada kesan kilat dan rumput bergerak. Kad teknik mana yang perlu ditambah?",ans:["Effects Animation"],h:"Animasi yang tidak berfokus kepada watak seperti api, asap, kilat dan air."},
+      {id:"s3",lvl:3,c:"Principles of Animation",t:"<b>Situasi 3 (Susunan Flipbook):</b> Susun urutan 4 kad pergerakan bola melantun yang betul untuk menghasilkan pergerakan dinamik.",ans:["mula","hentaman squash","melantun stretch","tamat"],h:"Susun ikut urutan: mula → hentaman squash → melantun stretch → tamat."}
+    ];
+    const PILIHAN_CUBA=["Animatronics","Effects Animation","Stop-Motion (Clay-mation)","Computer Animation","mula","hentaman squash","melantun stretch","tamat"];
+    let curSit=null,built=[],hintN=0,sitT0=0;
+    function pickTarget(){
+      const L=(window.AIAdaptif&&AIAdaptif.tahap)?AIAdaptif.tahap().lvl:2;
+      const rem=SITUASI.filter(s=>!S.mine.includes(s.id));
+      if(!rem.length){curSit=null;$("#target").innerHTML="Hebat! Semua 3 situasi baharu telah berjaya diuji.";S.done[3]=true;award("Pencipta Animasi");save();return;}
+      curSit=rem.find(s=>s.lvl===L)||rem[0];
+      built=[];hintN=0;sitT0=Date.now();
+      $("#target").innerHTML=`<span class="qaras a${curSit.lvl}">Aras ${["","Mudah","Sederhana","Sukar"][curSit.lvl]} · AIAdaptif</span> ${curSit.t}`;
+      drawBuilt();
+    }
+    function renderTray(){
+      $("#tray").innerHTML=PILIHAN_CUBA.map(l=>`<button class="tile" data-l="${l}">${l}</button>`).join("");
+      $$("#tray .tile").forEach(b=>b.onclick=()=>{built.push(b.dataset.l);drawBuilt();});
+    }
+    function drawBuilt(){$("#built").innerHTML=built.length?built.map(x=>`<span class="qaras a2">${x}</span>`).join(" → "):'<span class="muted" style="font-size:15px">Pilih jawapan/urutan daripada butang di bawah…</span>';}
+    $("#cDel").onclick=()=>{built.pop();drawBuilt();};
+    $("#cHint").onclick=()=>{if(!curSit)return;hintN++;$("#cfb").innerHTML=`<div class="fb info">💡 ${curSit.h}</div>`;sd("cadangan",curSit.h);};
+    $("#cCheck").onclick=()=>{
+      if(!curSit||!built.length)return;
+      const ok=built.length===curSit.ans.length&&built.every((v,i)=>v===curSit.ans[i]);
+      const secs=(Date.now()-sitT0)/1000;
+      if(window.AIAdaptif&&AIAdaptif.rekod){
+        AIAdaptif.rekod({ok:ok,hints:hintN,secs:secs,exp:20,concept:curSit.c});
+      }
+      if(ok){
+        if(!S.mine.includes(curSit.id)){S.mine.push(curSit.id);star(2);}
+        $("#cfb").innerHTML=`<div class="fb ok">${pr()} Ramalan dan susunan kamu tepat untuk situasi ini!</div>`;
+        sd("pujian",`${pr()} Kamu berjaya menyelesaikan ${curSit.id.toUpperCase()}!`);
+        save();renderMine();evidence();pickTarget();
+      }else{
+        $("#cfb").innerHTML=`<div class="fb bad">Belum tepat. ${curSit.h}</div>`;
+        sd("cadangan",`Belum tepat. ${curSit.h}`);
+        built=[];drawBuilt();
+      }
+    };
+    function renderMine(){$("#mine").innerHTML=S.mine.length?S.mine.map(id=>`<span>✓ Situasi ${id.replace("s","")}</span>`).join(""):'<span class="muted" style="border:0;background:none">Belum ada.</span>';}
+    function evidence(){$("#evCards").textContent=S.found.length+"/6";$("#evRef").textContent=Object.keys(S.ref).length+"/3";$("#evRead").textContent=S.read;$("#evMine").textContent=S.mine.length+"/3";}
+
+    sdIdle(()=>{
+      if(S.phase===0){const c=MIS.find(m=>!S.mis[m.id]);return c?"Masih di situ? Cuba misi ini: "+c.t:null;}
+      if(S.phase===1)return "Jangan lupa tulis atau cakap jawapan refleksi kamu, kemudian tekan Semak.";
+      if(S.phase===2)return "Cuba jawab soalan Kuiz AI Adaptif atau sebut satu istilah animasi.";
+      return "Pilih jawapan untuk situasi baharu di atas, kemudian tekan Uji & Semak.";
+    });
+    function renderAE(){renderTray();if(!curSit)pickTarget();renderMine();evidence();}
+
+    renderFound();go(S.phase||0);
+  </script>
+
+  <script>
+    (function(){
+      const R=document.getElementById('resetAll');let armT=null;
+      window.resetApp=function(){
+        if(!R)return;
+        if(!R.classList.contains('warn')){
+          R.classList.add('warn');R.textContent='Tekan lagi untuk padam semua';
+          clearTimeout(armT);
+          armT=setTimeout(()=>{R.classList.remove('warn');R.textContent='🔄 Mula semula';},4000);
+          R.scrollIntoView({block:'nearest'});return;
+        }
+        try{(R.dataset.key||"").split(",").forEach(k=>{k=k.trim();if(k)localStorage.removeItem(k);});if(window.AIAdaptif&&AIAdaptif.setSemula)AIAdaptif.setSemula();}catch(e){}
+        location.reload();
+      };
+      if(R)R.addEventListener('click',window.resetApp);
+    })();
+    (function(){
+      const N=["Alami","Renung","Faham","Cuba"];
+      const ph=n=>document.querySelector('.phb[data-p="'+n+'"]');
+      document.querySelectorAll('.panel[data-p]').forEach(p=>{
+        const i=+p.dataset.p;const d=document.createElement('div');d.className='pnav';
+        d.innerHTML=(i>0?'<button class="btn ghost" data-nav="'+(i-1)+'">← '+(i)+' '+N[i-1]+'</button>':'<span></span>')+'<span class="sp"></span>'+
+          (i<3?'<button class="btn" data-nav="'+(i+1)+'">'+(i+2)+' '+N[i+1]+' →</button>':'<span class="muted" style="font-size:14px">Selesai semua fasa!</span>');
+        p.appendChild(d);
+      });
+      document.querySelectorAll('[data-nav]').forEach(b=>{
+        const pan=b.closest('.panel'),n=+b.dataset.nav,old=pan&&n>+pan.dataset.p?pan.querySelector('[data-go="'+n+'"]'):null;
+        if(old&&old.parentElement&&old.parentElement.classList.contains('row')&&old.parentElement.children.length===1)old.parentElement.hidden=true;
+        b.addEventListener('click',()=>{if(old)old.click();else{const t=ph(n);if(t)t.click();}});
+      });
+    })();
+  </script>
+
+  <footer class="credit" role="contentinfo">
+    <div class="logos"><img src="logo-ukm.png" alt="Universiti Kebangsaan Malaysia" onerror="this.remove()"><img src="logo-ftsm.png" alt="Fakulti Teknologi dan Sains Maklumat" onerror="this.remove()"></div>
+    <p><b>Didik<span class="bAR">AR</span>ealiti <span class="bAI">AI</span></b>: Simulator AR dan AI menerusi kitaran pembelajaran berasaskan pengalaman</p>
+    <p>Berdasarkan template DidikARealiti AI © 2026 FTSM, Universiti Kebangsaan Malaysia (CC BY-NC-SA 4.0)</p>
+    <p>Diadaptasi oleh [nama guru, sekolah]</p>
+    <p class="lic">Boleh dikongsi dan diadaptasi untuk pendidikan dengan mengekalkan kredit ini · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ms" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></p>
+  </footer>
+</body>
+</html>
